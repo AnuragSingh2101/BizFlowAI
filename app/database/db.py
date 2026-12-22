@@ -1,4 +1,3 @@
-
 import sqlite3
 from pathlib import Path
 
@@ -58,6 +57,82 @@ def init_db():
         # Create index for faster lookups by lead_id
         connection.execute(
             "CREATE INDEX IF NOT EXISTS idx_lead_analyses_lead_id ON lead_analyses(lead_id)"
+        )
+
+        # =====================================================
+        # Day 2: New tables for intelligent lead management
+        # =====================================================
+
+        # Lead scores table - a lead may have multiple historical score records
+        connection.execute(
+            """
+            CREATE TABLE IF NOT EXISTS lead_scores (
+                id INTEGER PRIMARY KEY AUTOINCREMENT,
+                lead_id INTEGER NOT NULL,
+                score INTEGER NOT NULL CHECK (score >= 0 AND score <= 100),
+                priority TEXT NOT NULL CHECK (priority IN ('Low', 'Medium', 'High')),
+                breakdown JSON NOT NULL,
+                explanation TEXT,
+                unknown_signals JSON DEFAULT '[]',
+                analyzed_at TEXT DEFAULT CURRENT_TIMESTAMP,
+                FOREIGN KEY (lead_id) REFERENCES leads(id) ON DELETE CASCADE
+            )
+            """
+        )
+        connection.execute(
+            "CREATE INDEX IF NOT EXISTS idx_lead_scores_lead_id ON lead_scores(lead_id)"
+        )
+        connection.execute(
+            "CREATE INDEX IF NOT EXISTS idx_lead_scores_score ON lead_scores(score)"
+        )
+
+        # Follow-up tasks table
+        connection.execute(
+            """
+            CREATE TABLE IF NOT EXISTS follow_up_tasks (
+                id INTEGER PRIMARY KEY AUTOINCREMENT,
+                lead_id INTEGER NOT NULL,
+                title TEXT NOT NULL,
+                description TEXT,
+                priority TEXT DEFAULT 'Medium',
+                status TEXT DEFAULT 'Pending',
+                due_date TEXT,
+                created_at TEXT DEFAULT CURRENT_TIMESTAMP,
+                updated_at TEXT,
+                completed_at TEXT,
+                FOREIGN KEY (lead_id) REFERENCES leads(id) ON DELETE CASCADE
+            )
+        """
+        )
+        connection.execute(
+            "CREATE INDEX IF NOT EXISTS idx_tasks_lead_id ON follow_up_tasks(lead_id)"
+        )
+        connection.execute(
+            "CREATE INDEX IF NOT EXISTS idx_tasks_status ON follow_up_tasks(status)"
+        )
+        connection.execute(
+            "CREATE INDEX IF NOT EXISTS idx_tasks_priority ON follow_up_tasks(priority)"
+        )
+
+        # Activity log table
+        connection.execute(
+            """
+            CREATE TABLE IF NOT EXISTS activity_logs (
+                id INTEGER PRIMARY KEY AUTOINCREMENT,
+                lead_id INTEGER NOT NULL,
+                event_type TEXT NOT NULL,
+                description TEXT NOT NULL,
+                metadata JSON,
+                created_at TEXT DEFAULT CURRENT_TIMESTAMP,
+                FOREIGN KEY (lead_id) REFERENCES leads(id) ON DELETE CASCADE
+            )
+        """
+        )
+        connection.execute(
+            "CREATE INDEX IF NOT EXISTS idx_activities_lead_id ON activity_logs(lead_id)"
+        )
+        connection.execute(
+            "CREATE INDEX IF NOT EXISTS idx_activities_event_type ON activity_logs(event_type)"
         )
 
         connection.commit()

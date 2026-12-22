@@ -1,9 +1,12 @@
-
 from fastapi import FastAPI
 
 from app.core.config import APP_NAME
 from app.database.db import init_db
 from app.api.routes.leads import router as leads_router
+from app.api.routes.scoring import router as scoring_router
+from app.api.routes.tasks import router as tasks_router
+from app.api.routes.recommendations import router as recommendations_router
+from app.api.routes.activities import router as activities_router
 
 
 # Initialize database
@@ -35,3 +38,7 @@ def health_check():
 
 
 app.include_router(leads_router, prefix="/api/leads")
+app.include_router(scoring_router, prefix="/api/leads")
+app.include_router(tasks_router, prefix="/api/tasks")
+app.include_router(recommendations_router, prefix="/api/leads")
+app.include_router(activities_router, prefix="/api/leads")

@@ -4,7 +4,7 @@ from typing import Dict, Any
 
 from app.schemas.lead import LeadCreate, LeadResponse
 from app.schemas.lead_analysis import LeadAnalysis, safe_lead_analysis
-from app.database.db import get_connection, init_db
+from app.database.db import get_connection, init_db, create_lead, get_all_leads
 from app.services.llm_client import generate_llm_response
 from app.agents.lead_agent import get_lead_extraction_agent, LeadExtractionAgent
 from app.agents.classification_agent import get_classification_agent, ClassificationAgent
@@ -40,15 +40,7 @@ def submit_lead(lead: LeadCreate):
 @router.get("/", response_model=list[LeadResponse])
 def list_leads():
     """Return all stored customer inquiries."""
-
-    try:
-        return get_all_leads()
-
-    except Exception as error:
-        raise HTTPException(
-            status_code=500,
-            detail="Unable to retrieve leads."
-        ) from error
+    return get_all_leads()
 
 
 @router.get("/{lead_id}", response_model=LeadResponse)
@@ -139,6 +131,18 @@ def analyze_lead(lead_id: int):
 
     # Step 4: Validate with Pydantic (safely handles invalid AI responses)
     analysis = safe_lead_analysis(combined_data)
+
+    # Check if analysis is valid - safe_lead_analysis returns a sentinel
+    # with lead_id=0 when the AI response is invalid. In that case, return
+    # a 422 error instead of saving invalid data.
+    if analysis.lead_id == 0:
+        raise HTTPException(
+            status_code=422,
+            detail="Unable to analyze lead: invalid AI response. "
+                   "The lead data could not be validated. "
+                   "Please ensure the inquiry contains sufficient information "
+                   "and try again."
+        )
 
     # Step 5: Save analysis to database
     with get_connection() as connection:
