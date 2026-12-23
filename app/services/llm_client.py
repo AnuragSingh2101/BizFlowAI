@@ -1,19 +1,18 @@
 import json
 import logging
 import time
+import os
 from abc import ABC, abstractmethod
 from typing import Any, Dict, Optional
-
-import httpx
 
 from app.core.config import (
     APP_NAME,
     LLM_PROVIDER,
-    GROQ_API_KEY,
-    GROQ_MODEL,
+    GEMINI_API_KEY,
+    GEMINI_MODEL,
     OLLAMA_BASE_URL,
     OLLAMA_MODEL,
-    DATABASE_PATH,
+    LLM_TIMEOUT,
 )
 
 logger = logging.getLogger(__name__)
@@ -34,7 +33,7 @@ class ProviderRateLimitError(LLMProviderError):
 class LLMClient(ABC):
     """Common interface for LLM providers."""
 
-    def __init__(self, timeout: int = 30):
+    def __init__(self, timeout: int = LLM_TIMEOUT):
         self.timeout = timeout
         self.name = self.__class__.__name__
 
@@ -49,23 +48,18 @@ class LLMClient(ABC):
         pass
 
 
-class GroqClient(LLMClient):
-    """Groq API implementation using the official Groq Python SDK."""
+class GeminiClient(LLMClient):
+    """Google Gemini API implementation using google-genai Python SDK."""
 
-    def __init__(self, api_key: str = "", model: str = "", timeout: int = 30):
+    def __init__(self, api_key: str = "", model: str = "", timeout: int = LLM_TIMEOUT):
         super().__init__(timeout=timeout)
         if not api_key:
-            raise ValueError("Groq API key is required")
-        try:
-            from groq import Groq
-        except ImportError as e:
-            raise ImportError("groq package not installed") from e
-
-        self.client = Groq(api_key=api_key)
-        self.model = model or GROQ_MODEL
+            raise ValueError("Gemini API key is required")
+        self.api_key = api_key
+        self.model = model or GEMINI_MODEL
 
     def generate(self, system_prompt: str, user_prompt: str, schema: type) -> Dict[str, Any]:
-        """Generate a structured JSON response from Groq."""
+        """Generate a structured JSON response from Gemini."""
         from pydantic import BaseModel
 
         if not issubclass(schema, BaseModel):
@@ -74,20 +68,21 @@ class GroqClient(LLMClient):
         start_time = time.time()
 
         try:
-            response = self.client.chat.completions.create(
+            # Import here to avoid hard dependency if not configured
+            from google import genai
+
+            client = genai.Client(api_key=self.api_key)
+
+            response = client.models.generate_content(
                 model=self.model,
-                messages=[
-                    {"role": "system", "content": system_prompt},
-                    {"role": "user", "content": user_prompt},
-                ],
-                temperature=0.3,
-                max_tokens=1000,
+                config={"system_instruction": system_prompt},
+                contents=user_prompt,
             )
 
-            content = response.choices[0].message.content
+            content = response.text
 
             if not content:
-                raise LLMProviderError("Empty response from Groq")
+                raise LLMProviderError("Empty response from Gemini")
 
             # Try to parse as JSON
             try:
@@ -99,23 +94,21 @@ class GroqClient(LLMClient):
                 if start_idx >= 0 and end_idx > start_idx:
                     data = json.loads(content[start_idx:end_idx])
                 else:
-                    raise LLMProviderError("Invalid JSON from Groq")
+                    raise LLMProviderError("Invalid JSON from Gemini")
 
             # Validate with Pydantic
             validated = schema.model_validate(data)
             return validated.model_dump()
 
         except Exception as error:
-            # Convert Groq-specific errors
-            error_type = getattr(error, "status_code", None)
-            if error_type == 429:
-                raise ProviderRateLimitError(f"Groq rate limit exceeded: {error}") from error
-            elif error_type in (401, 403):
-                raise LLMProviderError(f"Groq authentication error: {error}") from error
-            elif error_type == 404:
-                raise ProviderUnavailableError(f"Groq model not found: {error}") from error
+            # Convert Gemini-specific errors
+            error_msg = str(error)
+            if "429" in error_msg or "resource_exhausted" in error_msg.lower():
+                raise ProviderRateLimitError(f"Gemini rate limit exceeded: {error}") from error
+            elif "401" in error_msg or "unauthenticated" in error_msg.lower() or "invalid" in error_msg.lower():
+                raise LLMProviderError(f"Gemini authentication error: {error}") from error
             else:
-                raise LLMProviderError(f"Groq error: {error}") from error
+                raise LLMProviderError(f"Gemini error: {error}") from error
 
         finally:
             duration = time.time() - start_time
@@ -126,10 +119,10 @@ class GroqClient(LLMClient):
             )
 
     def is_available(self) -> bool:
-        """Check if Groq is available by testing the connection."""
+        """Check if Gemini is available by testing the API key."""
         try:
-            # Quick availability check
-            return bool(self.client and self.model)
+            # Basic check - just verify the API key is set
+            return bool(self.api_key and self.model)
         except Exception:
             return False
 
@@ -137,7 +130,7 @@ class GroqClient(LLMClient):
 class OllamaClient(LLMClient):
     """Ollama local implementation using its HTTP API."""
 
-    def __init__(self, base_url: str = OLLAMA_BASE_URL, model: str = OLLAMA_MODEL, timeout: int = 30):
+    def __init__(self, base_url: str = OLLAMA_BASE_URL, model: str = OLLAMA_MODEL, timeout: int = LLM_TIMEOUT):
         super().__init__(timeout=timeout)
         self.base_url = base_url.rstrip("/")
         self.model = model
@@ -232,7 +225,7 @@ class OllamaClient(LLMClient):
 class LLMRouter:
     """Router that selects and falls back between LLM providers."""
 
-    def __init__(self, config_provider: str = LLM_PROVIDER, config_timeout: int = 30):
+    def __init__(self, config_provider: str = LLM_PROVIDER, config_timeout: int = LLM_TIMEOUT):
         self.config_provider = config_provider
         self.config_timeout = config_timeout
         self.providers: list[LLMClient] = []
@@ -251,22 +244,24 @@ class LLMRouter:
         except Exception as e:
             logger.warning("Failed to initialize Ollama: %s", e)
 
-        # Add Groq if configured and API key available
-        if self.config_provider == "groq" or self.config_provider == "auto":
-            groq_api_key = GROQ_API_KEY
-            if groq_api_key:
+        # Add Gemini as primary if configured
+        if self.config_provider == "gemini" or self.config_provider == "auto":
+            gemini_api_key = GEMINI_API_KEY
+            if gemini_api_key:
                 try:
-                    groq = GroqClient(
-                        api_key=groq_api_key,
-                        model=GROQ_MODEL,
+                    gemini = GeminiClient(
+                        api_key=gemini_api_key,
+                        model=GEMINI_MODEL,
                         timeout=self.config_timeout,
                     )
-                    self.providers.insert(0, groq)  # Groq first
+                    self.providers.insert(0, gemini)  # Gemini first
                 except Exception as e:
-                    logger.warning("Failed to initialize Groq: %s", e)
+                    logger.warning("Failed to initialize Gemini: %s", e)
             elif self.config_provider == "auto":
-                # Groq not configured but auto mode - try Ollama only
-                logger.info("Groq not configured in auto mode, using Ollama only")
+                # Gemini not configured but auto mode - try Ollama only
+                logger.info("Gemini not configured in auto mode, using Ollama only")
+
+        # Groq is NOT added (removed per requirements)
 
     def generate(self, system_prompt: str, user_prompt: str, schema: type) -> Dict[str, Any]:
         """Generate a response, trying providers in order with fallback."""
@@ -314,7 +309,7 @@ def get_router() -> LLMRouter:
     if _router is None:
         _router = LLMRouter(
             config_provider=LLM_PROVIDER,
-            config_timeout=30,
+            config_timeout=LLM_TIMEOUT,
         )
     return _router
 

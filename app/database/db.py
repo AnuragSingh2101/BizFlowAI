@@ -7,7 +7,7 @@ from app.core.config import DATABASE_PATH
 def get_connection():
     """Create a SQLite database connection."""
     db_path = Path(DATABASE_PATH)
-    db_path.parent.mkdir(parents=True, exist_ok=True)
+    db_path.parent.mkdir(parents=True, exist_ok=True) 
 
     connection = sqlite3.connect(db_path)
     connection.row_factory = sqlite3.Row

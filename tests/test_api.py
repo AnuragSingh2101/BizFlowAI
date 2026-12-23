@@ -64,13 +64,13 @@ def test_invalid_lead():
 def test_llm_client_import():
     """Test that the LLM client module can be imported."""
     from app.services.llm_client import (
-        LLMClient, GroqClient, OllamaClient,
+        LLMClient, OllamaClient,
         LLMRouter, generate_llm_response,
         LLMProviderError, ProviderUnavailableError,
         ProviderRateLimitError
     )
     assert LLMClient is not None
-    assert GroqClient is not None
+    assert OllamaClient is not None
     assert OllamaClient is not None
     assert LLMRouter is not None
 
@@ -106,7 +106,7 @@ def test_lead_analysis_schema():
         "intent": "High",
         "missing_information": [],
         "confidence": 0.9,
-        "provider": "groq",
+        "provider": "gemini",
         "model": "llama-3.3-70b-versatile",
     }
 
@@ -300,7 +300,7 @@ def test_lead_extraction_agent_with_mocked_llm(monkeypatch):
                     "missing_information": [],
                     "recommended_next_action": "Contact sales team",
                     "confidence": 0.9,
-                    "provider": "groq",
+                    "provider": "gemini",
                     "model": "llama-3.3-70b-versatile",
                     "created_at": "2024-01-01T00:00:00",
                 }
@@ -385,7 +385,7 @@ def test_classification_agent_with_mocked_llm(monkeypatch):
                     "missing_information": [],
                     "recommended_next_action": "Follow up with call",
                     "confidence": 0.85,
-                    "provider": "groq",
+                    "provider": "gemini",
                     "model": "llama-3.3-70b-versatile",
                     "created_at": "2024-01-01T00:00:00",
                 }
@@ -600,7 +600,7 @@ def test_llm_router_initialization():
     """Test that the LLM router can be initialized."""
     from app.services.llm_client import LLMRouter, get_router
 
-    router = LLMRouter(config_provider="groq")
+    router = LLMRouter(config_provider="gemini")
     assert router is not None
 
 
@@ -608,7 +608,7 @@ def test_llm_router_fallback():
     """Test LLM router fallback behavior."""
     from app.services.llm_client import LLMRouter
 
-    # In auto mode without Groq API key, should still initialize Ollama
+    # In auto mode without Gemini API key, should still initialize Ollama
     router = LLMRouter(config_provider="auto")
     assert router is not None
 
@@ -619,5 +619,5 @@ def test_both_providers_unavailable():
 
     # This test verifies the router handles unavailable providers gracefully
     # When no API key is configured, it should still initialize Ollama
-    router = LLMRouter(config_provider="groq")  # No API key = Ollama only
+    router = LLMRouter(config_provider="gemini")  # No API key = Ollama only
     assert router is not None
