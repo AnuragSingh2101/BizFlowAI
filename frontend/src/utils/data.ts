@@ -1,9 +1,3 @@
-import React from 'react'
-{
-  /* Lucide icons */
-}
-import { Card, Bar, PieChart, Pie, BarChart, Bar, X, Check, Clock, TrendingUp, Calendar, Users, MessageCircle, Shield, Folder, Layout, Settings, LogOut } from 'lucide-react'
-
 // Types
 type LeadStatus = 'New' | 'Contacted' | 'Qualified' | 'Converted' | 'Lost'
 type LeadPriority = 'Low' | 'Medium' | 'High'
@@ -50,7 +44,7 @@ const generateMockLeads = (count: number): Lead[] => {
     name: `Lead ${String.fromCharCode(65 + i)} Inc`,
     email: `contact${i + 1}@example.com`,
     company: `Company ${String.fromCharCode(65 + i)}`,
-    message: `Inquiry about ${categories[i % categories.length].toLower()} services`,
+    message: `Inquiry about ${categories[i % categories.length].toLowerCase()} services`,
     status: statuses[i % statuses.length],
     priority: priorities[i % priorities.length],
     category: categories[i % categories.length],

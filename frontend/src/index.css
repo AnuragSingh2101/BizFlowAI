@@ -1,6 +1,4 @@
-@tailwind base;
-@tailwind components;
-@tailwind utilities;
+@import "tailwindcss";
 
 @layer base {
   :root {
@@ -49,14 +47,14 @@
 
 @layer utilities {
   .bg-sidebar {
-    @apply bg-navy-900;
+    @apply bg-slate-900;
   }
-  
+
   .text-sidebar {
     @apply text-slate-300;
   }
-  
+
   .hover-sidebar {
-    @apply hover:bg-navy-800 transition-colors;
+    @apply hover:bg-slate-800 transition-colors;
   }
 }

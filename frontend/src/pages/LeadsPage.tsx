@@ -1,8 +1,4 @@
-import React, { useState, useEffect } from 'react'
-{
-  /* Lucide icons */
-}
-import { Index, Search, Loader2, CircleCheck, XCircle, TrendingUp, BarChart2, Calendar, Users, Menu, LogOut } from 'lucide-react'
+import React, { useState } from 'react'
 
 import { LeadsTable } from '@/components/leads/LeadsTable'
 import { LeadFormModal } from '@/components/leads/LeadFormModal'

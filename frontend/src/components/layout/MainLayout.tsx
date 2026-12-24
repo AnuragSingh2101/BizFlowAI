@@ -1,7 +1,4 @@
 import React from 'react'
-{
-  /* Lucide icons */
-}
 import { Sidebar } from '@/components/layout/Sidebar'
 import { TopNav } from '@/components/layout/TopNav'
 
