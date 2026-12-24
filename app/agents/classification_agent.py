@@ -1,6 +1,7 @@
 from typing import Optional, Dict, Any, List
 
 from app.schemas.lead_analysis import LeadAnalysis, safe_lead_analysis
+from app.services import llm_client
 
 
 class ClassificationAgent:
@@ -34,7 +35,7 @@ class ClassificationAgent:
             return self._safe_default()
 
         try:
-            result = generate_llm_response(
+            result = llm_client.generate_llm_response(
                 system_prompt=self.system_prompt,
                 user_prompt=inquiry,
                 schema=LeadAnalysis,

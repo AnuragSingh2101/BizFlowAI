@@ -1,17 +1,13 @@
 import json
 import logging
 import time
-import os
 from abc import ABC, abstractmethod
 from typing import Any, Dict, Optional
 
 from app.core.config import (
-    APP_NAME,
     LLM_PROVIDER,
     GEMINI_API_KEY,
     GEMINI_MODEL,
-    OLLAMA_BASE_URL,
-    OLLAMA_MODEL,
     LLM_TIMEOUT,
 )
 
@@ -23,7 +19,7 @@ class LLMProviderError(Exception):
 
 
 class ProviderUnavailableError(LLMProviderError):
-    """Raised when a provider is unavailable."""
+    """Raised when a provider is unavailable or misconfigured."""
 
 
 class ProviderRateLimitError(LLMProviderError):
@@ -49,12 +45,12 @@ class LLMClient(ABC):
 
 
 class GeminiClient(LLMClient):
-    """Google Gemini API implementation using google-genai Python SDK."""
+    """Google Gemini API implementation using the official google-genai Python SDK."""
 
     def __init__(self, api_key: str = "", model: str = "", timeout: int = LLM_TIMEOUT):
         super().__init__(timeout=timeout)
         if not api_key:
-            raise ValueError("Gemini API key is required")
+            raise ValueError("Gemini API key is required. Set GEMINI_API_KEY in .env.")
         self.api_key = api_key
         self.model = model or GEMINI_MODEL
 
@@ -68,14 +64,20 @@ class GeminiClient(LLMClient):
         start_time = time.time()
 
         try:
-            # Import here to avoid hard dependency if not configured
             from google import genai
+            from google.genai import types
 
-            client = genai.Client(api_key=self.api_key)
+            client = genai.Client(
+                api_key=self.api_key,
+                http_options=types.HttpOptions(timeout=self.timeout * 1000),
+            )
 
             response = client.models.generate_content(
                 model=self.model,
-                config={"system_instruction": system_prompt},
+                config=types.GenerateContentConfig(
+                    system_instruction=system_prompt,
+                    response_mime_type="application/json",
+                ),
                 contents=user_prompt,
             )
 
@@ -84,222 +86,117 @@ class GeminiClient(LLMClient):
             if not content:
                 raise LLMProviderError("Empty response from Gemini")
 
-            # Try to parse as JSON
             try:
                 data = json.loads(content)
             except json.JSONDecodeError:
-                # Fallback: try to extract JSON from the response
                 start_idx = content.find("{")
                 end_idx = content.rfind("}") + 1
                 if start_idx >= 0 and end_idx > start_idx:
-                    data = json.loads(content[start_idx:end_idx])
+                    try:
+                        data = json.loads(content[start_idx:end_idx])
+                    except json.JSONDecodeError as exc:
+                        raise LLMProviderError("Invalid JSON from Gemini") from exc
                 else:
                     raise LLMProviderError("Invalid JSON from Gemini")
 
-            # Validate with Pydantic
             validated = schema.model_validate(data)
             return validated.model_dump()
 
+        except LLMProviderError:
+            raise
+        except TimeoutError as error:
+            raise LLMProviderError(
+                f"Gemini request timed out after {self.timeout}s"
+            ) from error
         except Exception as error:
-            # Convert Gemini-specific errors
             error_msg = str(error)
-            if "429" in error_msg or "resource_exhausted" in error_msg.lower():
-                raise ProviderRateLimitError(f"Gemini rate limit exceeded: {error}") from error
-            elif "401" in error_msg or "unauthenticated" in error_msg.lower() or "invalid" in error_msg.lower():
-                raise LLMProviderError(f"Gemini authentication error: {error}") from error
-            else:
-                raise LLMProviderError(f"Gemini error: {error}") from error
-
-        finally:
-            duration = time.time() - start_time
-            logger.info(
-                "%s generate duration: %.2fs",
-                self.name,
-                duration,
-            )
-
-    def is_available(self) -> bool:
-        """Check if Gemini is available by testing the API key."""
-        try:
-            # Basic check - just verify the API key is set
-            return bool(self.api_key and self.model)
-        except Exception:
-            return False
-
-
-class OllamaClient(LLMClient):
-    """Ollama local implementation using its HTTP API."""
-
-    def __init__(self, base_url: str = OLLAMA_BASE_URL, model: str = OLLAMA_MODEL, timeout: int = LLM_TIMEOUT):
-        super().__init__(timeout=timeout)
-        self.base_url = base_url.rstrip("/")
-        self.model = model
-        self.base_http_url = self.base_url.replace("http://", "").replace("https://", "")
-
-    def generate(self, system_prompt: str, user_prompt: str, schema: type) -> Dict[str, Any]:
-        """Generate a structured JSON response from Ollama."""
-        from pydantic import BaseModel
-
-        if not issubclass(schema, BaseModel):
-            raise TypeError("schema must be a Pydantic BaseModel subclass")
-
-        start_time = time.time()
-
-        try:
-            payload = {
-                "model": self.model,
-                "messages": [
-                    {"role": "system", "content": system_prompt},
-                    {"role": "user", "content": user_prompt},
-                ],
-                "stream": False,
-                "format": "json",
-            }
-
-            with httpx.Client(timeout=self.timeout) as client:
-                response = client.post(
-                    f"{self.base_url}/api/chat",
-                    json=payload,
-                )
-
-            if response.status_code != 200:
+            lower_msg = error_msg.lower()
+            if "429" in error_msg or "resource_exhausted" in lower_msg or "quota" in lower_msg:
+                raise ProviderRateLimitError(f"Gemini rate limit exceeded: {error_msg}") from error
+            if "401" in error_msg or "403" in error_msg or "unauthenticated" in lower_msg or "api_key_invalid" in lower_msg:
+                raise LLMProviderError(f"Gemini authentication error: {error_msg}") from error
+            if "404" in error_msg or "not_found" in lower_msg:
                 raise LLMProviderError(
-                    f"Ollama HTTP {response.status_code}: {response.text}"
-                )
-
-            result = response.json()
-            content = result.get("message", {}).get("content", "")
-
-            if not content:
-                raise LLMProviderError("Empty response from Ollama")
-
-            # Try to parse as JSON
-            try:
-                data = json.loads(content)
-            except json.JSONDecodeError:
-                # Fallback: try to extract JSON from the response
-                start_idx = content.find("{")
-                end_idx = content.rfind("}") + 1
-                if start_idx >= 0 and end_idx > start_idx:
-                    data = json.loads(content[start_idx:end_idx])
-                else:
-                    raise LLMProviderError("Invalid JSON from Ollama")
-
-            # Validate with Pydantic
-            validated = schema.model_validate(data)
-            return validated.model_dump()
-
-        except httpx.ConnectError:
-            raise LLMProviderError(
-                f"Cannot connect to Ollama at {self.base_url}. Is Ollama running?"
-            )
-        except httpx.TimeoutException:
-            raise LLMProviderError(
-                f"Ollama request timed out after {self.timeout}s"
-            )
-        except Exception as error:
-            raise LLMProviderError(f"Ollama error: {error}") from error
+                    f"Gemini model '{self.model}' not found or unavailable: {error_msg}"
+                ) from error
+            if "timeout" in lower_msg or "timed out" in lower_msg:
+                raise LLMProviderError(
+                    f"Gemini request timed out after {self.timeout}s: {error_msg}"
+                ) from error
+            raise LLMProviderError(f"Gemini error: {error_msg}") from error
 
         finally:
             duration = time.time() - start_time
             logger.info(
-                "%s generate duration: %.2fs",
+                "%s generate duration: %.2fs (model=%s)",
                 self.name,
                 duration,
+                self.model,
             )
 
     def is_available(self) -> bool:
-        """Check if Ollama is available by probing the HTTP API."""
-        try:
-            with httpx.Client(timeout=5) as client:
-                response = client.get(f"{self.base_url}/api/tags")
-            if response.status_code == 200:
-                models = response.json().get("models", [])
-                model_names = [m.get("name", "") for m in models]
-                return self.model in model_names
-            return False
-        except Exception:
-            return False
+        """Check if Gemini is configured with an API key and model."""
+        return bool(self.api_key and self.model)
 
 
 class LLMRouter:
-    """Router that selects and falls back between LLM providers."""
+    """Gemini-only LLM router (no Groq or Ollama fallback)."""
 
     def __init__(self, config_provider: str = LLM_PROVIDER, config_timeout: int = LLM_TIMEOUT):
-        self.config_provider = config_provider
+        self.config_provider = (config_provider or "gemini").lower()
         self.config_timeout = config_timeout
         self.providers: list[LLMClient] = []
         self._initialize_providers()
 
     def _initialize_providers(self):
-        """Initialize providers based on configuration."""
-        # Always add Ollama as fallback (at the end)
-        try:
-            ollama = OllamaClient(
-                base_url=OLLAMA_BASE_URL,
-                model=OLLAMA_MODEL,
-                timeout=self.config_timeout,
+        """Initialize Gemini as the sole active provider."""
+        if self.config_provider != "gemini":
+            logger.warning(
+                "LLM_PROVIDER='%s' is not supported. Only 'gemini' is active.",
+                self.config_provider,
             )
-            self.providers.append(ollama)
-        except Exception as e:
-            logger.warning("Failed to initialize Ollama: %s", e)
+            return
 
-        # Add Gemini as primary if configured
-        if self.config_provider == "gemini" or self.config_provider == "auto":
-            gemini_api_key = GEMINI_API_KEY
-            if gemini_api_key:
-                try:
-                    gemini = GeminiClient(
-                        api_key=gemini_api_key,
-                        model=GEMINI_MODEL,
-                        timeout=self.config_timeout,
-                    )
-                    self.providers.insert(0, gemini)  # Gemini first
-                except Exception as e:
-                    logger.warning("Failed to initialize Gemini: %s", e)
-            elif self.config_provider == "auto":
-                # Gemini not configured but auto mode - try Ollama only
-                logger.info("Gemini not configured in auto mode, using Ollama only")
-
-        # Groq is NOT added (removed per requirements)
+        if GEMINI_API_KEY:
+            try:
+                gemini = GeminiClient(
+                    api_key=GEMINI_API_KEY,
+                    model=GEMINI_MODEL,
+                    timeout=self.config_timeout,
+                )
+                self.providers.append(gemini)
+            except Exception as e:
+                logger.warning("Failed to initialize Gemini: %s", e)
 
     def generate(self, system_prompt: str, user_prompt: str, schema: type) -> Dict[str, Any]:
-        """Generate a response, trying providers in order with fallback."""
-        last_error: Optional[Exception] = None
+        """Generate a response using Gemini only."""
+        if self.config_provider != "gemini":
+            raise ProviderUnavailableError(
+                f"Unsupported LLM_PROVIDER '{self.config_provider}'. Set LLM_PROVIDER=gemini in .env."
+            )
 
-        for provider in self.providers:
-            if not provider.is_available():
-                logger.info("Provider %s unavailable, trying next...", provider.name)
-                continue
+        if not self.providers:
+            raise ProviderUnavailableError(
+                "Gemini is not configured. Set GEMINI_API_KEY and GEMINI_MODEL in .env."
+            )
 
-            try:
-                result = provider.generate(
-                    system_prompt=system_prompt,
-                    user_prompt=user_prompt,
-                    schema=schema,
-                )
-                logger.info("Provider %s succeeded", provider.name)
-                return result
-            except (LLMProviderError, Exception) as error:
-                last_error = error
-                logger.info(
-                    "Provider %s failed: %s",
-                    provider.name,
-                    str(error)[:200],
-                )
-                continue
+        provider = self.providers[0]
+        if not provider.is_available():
+            raise ProviderUnavailableError(
+                "Gemini is unavailable. Verify GEMINI_API_KEY and GEMINI_MODEL in .env."
+            )
 
-        # All providers failed
-        raise LLMProviderError(
-            f"All LLM providers failed. Last error: {last_error}"
+        return provider.generate(
+            system_prompt=system_prompt,
+            user_prompt=user_prompt,
+            schema=schema,
         )
 
     def is_any_available(self) -> bool:
-        """Check if any provider is available."""
+        """Check if Gemini is available."""
         return any(p.is_available() for p in self.providers)
 
 
-# Singleton instance
 _router: Optional[LLMRouter] = None
 
 

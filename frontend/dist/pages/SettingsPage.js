@@ -1,0 +1,14 @@
+import { jsx as _jsx, jsxs as _jsxs } from "react/jsx-runtime";
+import React from 'react';
+{
+    /* Lucide icons */
+}
+export const SettingsPage = () => {
+    const [apiKeyVisible, setApiKeyVisible] = React.useState(false);
+    const [theme, setTheme] = React.useState('light');
+    const [notifications, setNotifications] = React.useState(true);
+    const handleLogout = () => {
+        // Handle logout
+    };
+    return (_jsx("div", { className: "pace", children: _jsxs("div", { className: "max-w-7xl mx-auto", children: [_jsx("h2", { className: "text-2xl font-semibold text-slate-900 mb-6", children: "Settings" }), _jsxs("div", { className: "grid grid-cols-1 lg:grid-cols-3 gap-6", children: [_jsxs("div", { children: [_jsx("h3", { className: "font-medium text-slate-600 mb-4", children: "API Configuration" }), _jsx("p", { className: "text-slate-500 mb-4", children: "Gemini API integration is managed on the backend. API keys are never exposed to the frontend." }), _jsxs("div", { className: "p-3 rounded-lg border border-slate-200", children: [_jsx("p", { className: "text-slate-400 text-sm mb-2", children: "Current Provider: Google Gemini" }), _jsx("p", { className: "text-slate-400 text-sm", children: "Model: gemini-1.5-flash (free tier)" })] })] }), _jsxs("div", { children: [_jsx("h3", { className: "font-medium text-slate-600 mb-4", children: "Appearance" }), _jsxs("label", { className: "flex items-center gap-3 mb-2", children: [_jsx("input", { type: "radio", name: "theme", value: "light", checked: theme === 'light', onChange: () => setTheme('light'), className: "w-4 h-4 rounded border-slate-300 focus:ring-emerald-500" }), _jsx("span", { children: "Light" })] }), _jsxs("label", { className: "flex items-center gap-3", children: [_jsx("input", { type: "radio", name: "theme", value: "dark", checked: theme === 'dark', onChange: () => setTheme('dark'), className: "w-4 h-4 rounded border-slate-300 focus:ring-emerald-500" }), _jsx("span", { children: "Dark" })] })] }), _jsxs("div", { children: [_jsx("h3", { className: "font-medium text-slate-600 mb-4", children: "Notifications" }), _jsxs("label", { className: "flex items-center gap-3 mb-2", children: [_jsx("input", { type: "checkbox", checked: notifications, onChange: () => setNotifications(!notifications), className: "w-4 h-4 rounded border-slate-300 focus:ring-emerald-500 cursor-pointer" }), _jsx("span", { children: "Enable email notifications" })] }), _jsx("p", { className: "text-slate-400 text-sm", children: "You'll receive notifications for new leads, task updates, and system alerts." })] }), _jsxs("div", { children: [_jsx("h3", { className: "font-medium text-slate-600 mb-4", children: "About" }), _jsx("p", { className: "text-slate-400", children: "BizFlow AI v1.0.0 - AI-powered business automation platform for small businesses" }), _jsx("p", { className: "text-slate-400 text-sm", children: "\u00A9 2024 BizFlow AI. All rights reserved." })] })] })] }) }));
+};
