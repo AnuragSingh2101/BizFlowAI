@@ -2,7 +2,7 @@ import React from 'react'
 {
   /* Lucide icons */
 }
-import { XCircle, TrendingUp, Calendar, Users, Menu, LogOut } from 'lucide-react'
+import { XCircle, TrendingUp, Calendar, Users, Menu, LogOut, Loader2 } from 'lucide-react'
 
 interface Lead {
   id: number
@@ -96,7 +96,7 @@ export const LeadsTable: React.FC<LeadsTableProps> = ({ leads, onDelete, onEdit,
                   Edit
                 </button>
                 <button
-                  onClick={() => deleteLead(lead.id)}
+                  onClick={() => onDelete(lead.id)}
                   className="text-red-600 text-sm hover:text-red-700"
                   title="Delete"
                 >
@@ -107,7 +107,7 @@ export const LeadsTable: React.FC<LeadsTableProps> = ({ leads, onDelete, onEdit,
           ))}
           {isLoading && (
             <tr>
-              <td colSpan="8" className="p-8 text-center">
+              <td className="p-8 text-center" colSpan={8}>
                 <Loader2 className="w-5 h-5 mr-2 text-slate-400" />
                 Loading...
               </td>

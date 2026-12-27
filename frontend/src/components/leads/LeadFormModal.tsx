@@ -4,21 +4,34 @@ import React from 'react'
 }
 import { XCircle, CheckCircle, Calendar, Users, Shield, Search, TrendingUp, BarChart2, Layout, Settings, LogOut } from 'lucide-react'
 
-interface Lead {
-  id: number
-  name: string
-  email: string | null
-  company: string | null
-  message: string
-  status: 'New' | 'Contacted' | 'Qualified' | 'Converted' | 'Lost'
-  priority: 'Low' | 'Medium' | 'High'
-  category: 'Sales' | 'Technical Support' | 'Billing' | 'Partnership' | 'General'
-  intent: 'Low' | 'Medium' | 'High'
-  budget: number | null
-  created_at: string
+interface LeadFormModalProps {
+  isOpen: boolean
+  onClose: () => void
+  onSubmit: (lead: {
+    name: string
+    email: string | null
+    company: string | null
+    message: string
+    status: 'New' | 'Contacted' | 'Qualified' | 'Converted' | 'Lost'
+    priority: 'Low' | 'Medium' | 'High'
+    category: 'Sales' | 'Technical Support' | 'Billing' | 'Partnership' | 'General'
+    intent: 'Low' | 'Medium' | 'High'
+    budget: number | null
+  }) => Promise<void>
+  initialData?: {
+    name: string
+    email: string
+    company: string
+    message: string
+    status: 'New' | 'Contacted' | 'Qualified' | 'Converted' | 'Lost'
+    priority: 'Low' | 'Medium' | 'High'
+    category: 'Sales' | 'Technical Support' | 'Billing' | 'Partnership' | 'General'
+    intent: 'Low' | 'Medium' | 'High'
+    budget: number | null
+  }
 }
 
-export const LeadFormModal: React.FC = ({
+export const LeadFormModal: React.FC<LeadFormModalProps> = ({
   isOpen,
   onClose,
   onSubmit,
@@ -168,7 +181,7 @@ export const LeadFormModal: React.FC = ({
             <label className="block text-sm font-medium text-slate-700 mb-2">Budget (optional)</label>
             <input
               type="number"
-              value={formData.budget ?? ''}
+              value={formData.budget !== null ? String(formData.budget) : ''}
               onChange={(e) => setFormData({ ...formData, budget: e.target.value === '' ? null : Number(e.target.value) })}
               className="w-full px-3 py-2 border border-slate-300 rounded-md focus:border-emerald-500 focus:outline-none"
               placeholder="Enter budget amount"

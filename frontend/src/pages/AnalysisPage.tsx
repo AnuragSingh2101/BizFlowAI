@@ -1,4 +1,5 @@
 import React from 'react'
+import { useParams } from 'react-router-dom'
 {
   /* Lucide icons */
 }
@@ -35,26 +36,21 @@ interface AnalysisStatus {
   error: string | null
 }
 
-const useLeadAnalysis = (leadId: number) => {
-  const [status, setStatus] = useState<AnalysisStatus>({
+const useLeadAnalysis = (leadId?: number) => {
+  const [status, setStatus] = React.useState<AnalysisStatus>({
     isAnalyzing: false,
     analysis: null,
     error: null,
   })
 
-  const startAnalysis = useCallback(async () => {
+  const startAnalysis = React.useCallback(async () => {
     setStatus({ isAnalyzing: true, analysis: null, error: null })
     try {
-      // In a real app, this would call the API
-      // const response = await fetch(`/api/leads/${leadId}/analyze`)
-      // const analysis = await response.json()
-      // setStatus({ isAnalyzing: false, analysis, error: null })
-      // Simulate API delay
       await new Promise(resolve => setTimeout(resolve, 2000))
       
       const mockAnalysis: LeadAnalysis = {
         id: 1,
-        lead_id: leadId,
+        lead_id: leadId ?? 0,
         extracted_data: {
           name: 'John Doe',
           email: 'john@example.com',
@@ -83,7 +79,7 @@ const useLeadAnalysis = (leadId: number) => {
     }
   }, [leadId])
 
-  const reloadAnalysis = useCallback(async () => {
+  const reloadAnalysis = React.useCallback(async () => {
     setStatus({ isAnalyzing: true, analysis: null, error: null })
     await startAnalysis()
   }, [leadId])
@@ -123,7 +119,6 @@ export const AnalysisPage: React.FC = () => {
 
         {!isAnalyzing && analysis && (
           <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
-            {/* Analysis Details */}
             <div>
               <h3 className="font-medium text-slate-600 mb-4">Analysis Details</h3>
               <div className="space-y-4">
@@ -158,7 +153,6 @@ export const AnalysisPage: React.FC = () => {
               </div>
             </div>
 
-            {/* Extracted Data */}
             <div>
               <h3 className="font-medium text-slate-600 mb-4">Extracted Information</h3>
               <div className="space-y-4">
@@ -218,8 +212,7 @@ export const AnalysisPage: React.FC = () => {
           </div>
         )}
 
-        {/* Error state */}
-        {error && (
+        {!isAnalyzing && error && (
           <div className="p-6 bg-red-50 rounded-xl mb-6">
             <p className="text-red-700">{error}</p>
             <button

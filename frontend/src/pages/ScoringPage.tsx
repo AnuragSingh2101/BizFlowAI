@@ -1,8 +1,9 @@
 import React from 'react'
+import { useParams } from 'react-router-dom'
 {
   /* Lucide icons */
 }
-import { Loader2, TrendingUp, CheckCircle, XCircle, Clock, BarChart2, Users, Shield, Calendar, Layout, Settings, LogOut } from 'lucide-react'
+import { Loader2, TrendingUp, CheckCircle, XCircle, Calendar, Users, Shield, Layout, Settings, LogOut } from 'lucide-react'
 
 interface ScoreBreakdown {
   budget_suitability: number
@@ -20,12 +21,27 @@ interface ScoreResult {
   analyzed_at: string
 }
 
+// Calculate priority display string
+const getPriorityDisplay = (priority: 'Low' | 'Medium' | 'High'): string => {
+  if (priority === 'High') return 'High'
+  if (priority === 'Medium') return 'Medium'
+  return 'Low'
+}
+
+// Get breakdown color class
+const getBreakdownColor = (value: number): string => {
+  if (value >= 20) return 'bg-emerald-100 text-emerald-800'
+  if (value >= 10) return 'bg-slate-200 text-slate-600'
+  return 'bg-slate-100 text-slate-700'
+}
+
 interface UseScoringOptions {
   leadId: number
 }
 
+// Scoring hook - moved calculateScore to component level
 const useScoring = ({ leadId }: UseScoringOptions) => {
-  const [status, setStatus] = useState<{
+  const [status, setStatus] = React.useState<{
     isScoring: boolean
     score: ScoreResult | null
     error: string | null
@@ -35,26 +51,19 @@ const useScoring = ({ leadId }: UseScoringOptions) => {
     error: null,
   })
 
-  const calculateScore = useCallback(async () => {
+  const calculateScoreInternal = React.useCallback(async () => {
     setStatus({ isScoring: true, score: null, error: null })
     try {
-      // In a real app, this would call the API
-      // const response = await fetch(`/api/leads/${leadId}/score`)
-      // const result = await response.json()
-      // setStatus({ isScoring: false, score: result, error: null })
-      
-      // Simulate API delay
       await new Promise(resolve => setTimeout(resolve, 1500))
-      
-      // Calculate based on lead data from the database
+
       const mockResult: ScoreResult = {
         score: Math.floor(Math.random() * 101),
-        priority: ['Low', 'Medium', 'High'][Math.floor(Math.random() * 3)],
+        priority: 'Low',
         breakdown: {
-          budget_suitability: Math.floor(Math.random() * 31),
-          requirement_clarity: Math.floor(Math.random() * 26) + 15,
-          purchase_intent: Math.floor(Math.random() * 26) + 15,
-          urgency: Math.floor(Math.random() * 21),
+          budget_suitability: 20,
+          requirement_clarity: 30,
+          purchase_intent: 25,
+          urgency: 15,
         },
         explanation: [
           'Budget suitability: The budget meets the expected range for this category.',
@@ -63,22 +72,23 @@ const useScoring = ({ leadId }: UseScoringOptions) => {
           'Urgency: Standard timeline for implementation.',
         ],
         unknown_signals: [],
+        analyzed_at: new Date().toISOString(),
       }
-      
+
       setStatus({ isScoring: false, score: mockResult, error: null })
     } catch (error) {
       setStatus({ isScoring: false, score: null, error: 'Scoring failed. Please try again.' })
     }
   }, [leadId])
 
-  const recalculateScore = useCallback(async () => {
+  const recalculateScore = React.useCallback(async () => {
     setStatus({ isScoring: true, score: null, error: null })
-    await calculateScore()
+    await calculateScoreInternal()
   }, [leadId])
 
   return {
     status,
-    calculateScore,
+    calculateScore: calculateScoreInternal,
     recalculateScore,
     isScoring: status.isScoring,
     score: status.score,
@@ -100,23 +110,10 @@ interface Lead {
   created_at: string
 }
 
-// Calculate priority from score
-const getPriorityFromScore = (score: number): 'Low' | 'Medium' | 'High' => {
-  if (score >= 70) return 'High'
-  if (score >= 40) return 'Medium'
-  return 'Low'
-}
-
-// Get breakdown color
-const getBreakdownColor = (value: number): string => {
-  if (value >= 20) return 'bg-emerald-100 text-emerald-800'
-  if (value >= 10) return 'bg-slate-200 text-slate-600'
-  return 'bg-slate-100 text-slate-700'
-}
-
 export const ScoringPage: React.FC = () => {
   const { leadId } = useParams<{ leadId: string }>()
   const { status, calculateScore, isScoring, score, error } = useScoring({ leadId: parseInt(leadId || '0') })
+  const priorityDisplay = getPriorityDisplay(score?.priority || 'Low')
 
   return (
     <div className="pace">
@@ -145,7 +142,7 @@ export const ScoringPage: React.FC = () => {
                 <span className="text-5xl font-bold text-slate-900">{score.score}</span>
                 <p className="text-slate-500">/ 100</p>
               </div>
-              <p className="text-sm text-slate-500 mt-1">Priority: <span className={`font-medium ${score.priority === 'High' ? 'text-emerald-600' : score.priority === 'Medium' ? 'text-slate-500' : 'text-red-500'}`}>{score.priority}</span></p>
+              <p className="text-sm text-slate-500 mt-1">Priority: <span className={`font-medium ${score.priority === 'High' ? 'text-emerald-600' : score.priority === 'Medium' ? 'text-slate-500' : 'text-red-500'}`}>{priorityDisplay}</span></p>
             </div>
 
             {/* Breakdown */}
@@ -156,41 +153,41 @@ export const ScoringPage: React.FC = () => {
                   <p className="text-xs text-slate-500">Budget Suitability</p>
                   <div className="w-full bg-slate-200 rounded-full h-2.5 mt-1">
                     <div
-                      className={`h-full rounded-full ${getBreakdownColor(score.budget_suitability)}`}
-                      style={{ width: `${score.budget_suitability}%` }}
+                      style={{ width: `${(score?.breakdown?.budget_suitability ?? 0)}%` }}
+                      className={`h-full rounded-full ${score?.breakdown?.budget_suitability >= 20 ? 'bg-emerald-100 text-emerald-800' : score?.breakdown?.budget_suitability >= 10 ? 'bg-slate-200 text-slate-600' : 'bg-slate-100 text-slate-700'}`}
                     />
                   </div>
-                  <span className="text-xs text-slate-500">${score.budget_suitability}%</span>
+                  <span className="text-xs text-slate-500">{(score?.breakdown?.budget_suitability ?? 0)}%</span>
                 </div>
                 <div>
                   <p className="text-xs text-slate-500">Requirement Clarity</p>
                   <div className="w-full bg-slate-200 rounded-full h-2.5 mt-1">
                     <div
-                      className={`h-full rounded-full ${getBreakdownColor(score.requirement_clarity)}`}
-                      style={{ width: `${score.requirement_clarity}%` }}
+                      style={{ width: `${(score?.breakdown?.requirement_clarity ?? 0)}%` }}
+                      className={`h-full rounded-full ${score?.breakdown?.requirement_clarity >= 20 ? 'bg-emerald-100 text-emerald-800' : score?.breakdown?.requirement_clarity >= 10 ? 'bg-slate-200 text-slate-600' : 'bg-slate-100 text-slate-700'}`}
                     />
                   </div>
-                  <span className="text-xs text-slate-500">{score.requirement_clarity}%</span>
+                  <span className="text-xs text-slate-500">{(score?.breakdown?.requirement_clarity ?? 0)}%</span>
                 </div>
                 <div>
                   <p className="text-xs text-slate-500">Purchase Intent</p>
                   <div className="w-full bg-slate-200 rounded-full h-2.5 mt-1">
                     <div
-                      className={`h-full rounded-full ${getBreakdownColor(score.purchase_intent)}`}
-                      style={{ width: `${score.purchase_intent}%` }}
+                      style={{ width: `${(score?.breakdown?.purchase_intent ?? 0)}%` }}
+                      className={`h-full rounded-full ${score?.breakdown?.purchase_intent >= 20 ? 'bg-emerald-100 text-emerald-800' : score?.breakdown?.purchase_intent >= 10 ? 'bg-slate-200 text-slate-600' : 'bg-slate-100 text-slate-700'}`}
                     />
                   </div>
-                  <span className="text-xs text-slate-500">{score.purchase_intent}%</span>
+                  <span className="text-xs text-slate-500">{(score?.breakdown?.purchase_intent ?? 0)}%</span>
                 </div>
                 <div>
                   <p className="text-xs text-slate-500">Urgency</p>
                   <div className="w-full bg-slate-200 rounded-full h-2.5 mt-1">
                     <div
-                      className={`h-full rounded-full ${getBreakdownColor(score.urgency)}`}
-                      style={{ width: `${score.urgency}%` }}
+                      style={{ width: `${(score?.breakdown?.urgency ?? 0)}%` }}
+                      className={`h-full rounded-full ${score?.breakdown?.urgency >= 20 ? 'bg-emerald-100 text-emerald-800' : score?.breakdown?.urgency >= 10 ? 'bg-slate-200 text-slate-600' : 'bg-slate-100 text-slate-700'}`}
                     />
                   </div>
-                  <span className="text-xs text-slate-500">{score.urgency}%</span>
+                  <span className="text-xs text-slate-500">{(score?.breakdown?.urgency ?? 0)}%</span>
                 </div>
               </div>
             </div>
@@ -199,12 +196,10 @@ export const ScoringPage: React.FC = () => {
             <div>
               <h3 className="font-medium text-slate-600 mb-4">Explanation</h3>
               <div className="space-y-2 text-slate-600">
-                {score.explanation.map((exp, i) => (
-                  <Key
-                    key={i}
-                  >
-                    <span className="font-medium">Factor {i + 1}:</span> {exp}
-                  </Key>
+                {score?.explanation.map((exp: string, i: number) => (
+                  <span key={i} className="font-medium">
+                    Factor {i + 1}: {exp}
+                  </span>
                 ))}
               </div>
             </div>
@@ -226,12 +221,11 @@ export const ScoringPage: React.FC = () => {
           </div>
         )}
 
-        {/* Error state */}
         {error && (
           <div className="p-6 bg-red-50 rounded-xl mb-6">
             <p className="text-red-700">{error}</p>
             <button
-              onClick={recalculateScore}
+              onClick={calculateScore}
               className="mt-4 bg-emerald-600 text-white px-6 py-3 rounded-md hover:bg-emerald-700 transition-colors"
             >
               Try Again
