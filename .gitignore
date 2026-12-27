@@ -43,3 +43,12 @@ Thumbs.db
 models/
 local-models/
 
+
+# Frontend build output
+frontend/dist/
+frontend/tsconfig.tsbuildinfo
+frontend/build_err.txt
+frontend/build_output.txt
+# Vite config (can be regenerated)
+# vite.config.js
+frontend/src/pages/*.js
