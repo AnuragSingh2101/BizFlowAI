@@ -162,6 +162,101 @@ def init_db():
             "CREATE INDEX IF NOT EXISTS idx_documents_content_hash ON documents(content_hash)"
         )
 
+        # =====================================================
+        # Phase 5: LangGraph Workflow, Approval & Webhook tables
+        # =====================================================
+        connection.execute(
+            """
+            CREATE TABLE IF NOT EXISTS workflow_runs (
+                id INTEGER PRIMARY KEY AUTOINCREMENT,
+                lead_id INTEGER NOT NULL,
+                thread_id TEXT NOT NULL UNIQUE,
+                status TEXT DEFAULT 'Pending' CHECK (
+                    status IN ('Pending', 'Running', 'Awaiting Approval', 'Completed', 'Failed', 'Cancelled', 'Rejected')
+                ),
+                trigger_type TEXT DEFAULT 'manual',
+                current_step TEXT DEFAULT 'start',
+                state_snapshot JSON,
+                started_at TEXT DEFAULT CURRENT_TIMESTAMP,
+                completed_at TEXT,
+                error_message TEXT,
+                FOREIGN KEY (lead_id) REFERENCES leads(id) ON DELETE CASCADE
+            )
+            """
+        )
+        connection.execute(
+            "CREATE INDEX IF NOT EXISTS idx_workflow_runs_lead_id ON workflow_runs(lead_id)"
+        )
+        connection.execute(
+            "CREATE INDEX IF NOT EXISTS idx_workflow_runs_status ON workflow_runs(status)"
+        )
+
+        connection.execute(
+            """
+            CREATE TABLE IF NOT EXISTS workflow_steps (
+                id INTEGER PRIMARY KEY AUTOINCREMENT,
+                workflow_id INTEGER NOT NULL,
+                node_name TEXT NOT NULL,
+                status TEXT NOT NULL,
+                started_at TEXT DEFAULT CURRENT_TIMESTAMP,
+                completed_at TEXT,
+                duration_ms INTEGER DEFAULT 0,
+                safe_output_metadata JSON,
+                error_type TEXT,
+                FOREIGN KEY (workflow_id) REFERENCES workflow_runs(id) ON DELETE CASCADE
+            )
+            """
+        )
+        connection.execute(
+            "CREATE INDEX IF NOT EXISTS idx_workflow_steps_workflow_id ON workflow_steps(workflow_id)"
+        )
+
+        connection.execute(
+            """
+            CREATE TABLE IF NOT EXISTS workflow_approvals (
+                id INTEGER PRIMARY KEY AUTOINCREMENT,
+                workflow_id INTEGER NOT NULL,
+                lead_id INTEGER NOT NULL,
+                proposed_action TEXT NOT NULL,
+                response_draft TEXT,
+                draft_version INTEGER DEFAULT 1,
+                status TEXT DEFAULT 'Pending' CHECK (
+                    status IN ('Pending', 'Approved', 'Rejected', 'Revision Requested')
+                ),
+                feedback TEXT,
+                created_at TEXT DEFAULT CURRENT_TIMESTAMP,
+                decided_at TEXT,
+                FOREIGN KEY (workflow_id) REFERENCES workflow_runs(id) ON DELETE CASCADE,
+                FOREIGN KEY (lead_id) REFERENCES leads(id) ON DELETE CASCADE
+            )
+            """
+        )
+        connection.execute(
+            "CREATE INDEX IF NOT EXISTS idx_workflow_approvals_workflow_id ON workflow_approvals(workflow_id)"
+        )
+        connection.execute(
+            "CREATE INDEX IF NOT EXISTS idx_workflow_approvals_status ON workflow_approvals(status)"
+        )
+
+        connection.execute(
+            """
+            CREATE TABLE IF NOT EXISTS webhook_events (
+                id INTEGER PRIMARY KEY AUTOINCREMENT,
+                event_id TEXT NOT NULL UNIQUE,
+                event_type TEXT NOT NULL,
+                lead_id INTEGER,
+                workflow_id INTEGER,
+                processing_status TEXT DEFAULT 'Received',
+                received_at TEXT DEFAULT CURRENT_TIMESTAMP,
+                FOREIGN KEY (lead_id) REFERENCES leads(id) ON DELETE SET NULL,
+                FOREIGN KEY (workflow_id) REFERENCES workflow_runs(id) ON DELETE SET NULL
+            )
+            """
+        )
+        connection.execute(
+            "CREATE INDEX IF NOT EXISTS idx_webhook_events_event_id ON webhook_events(event_id)"
+        )
+
         connection.commit()
 
 

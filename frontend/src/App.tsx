@@ -1,4 +1,4 @@
-import { BrowserRouter as Router, Routes, Route, useLocation, useParams } from 'react-router-dom'
+import { BrowserRouter as Router, Routes, Route } from 'react-router-dom'
 
 import { MainLayout } from '@/components/layout/MainLayout'
 
@@ -12,9 +12,6 @@ import { DocumentsPage } from '@/pages/DocumentsPage'
 import { SettingsPage } from '@/pages/SettingsPage'
 
 function App() {
-  const location = useLocation()
-  const params = useParams<{ leadId?: string }>()
-
   return (
     <Router>
       <div className="min-h-screen bg-slate-50 font-sans antialiased">

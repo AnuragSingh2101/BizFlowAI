@@ -16,6 +16,10 @@ python-multipart
 sentence-transformers
 chromadb
 
+# Workflow Automation
+langgraph
+langgraph-checkpoint-sqlite
+
 # Testing
 pytest
 pytest-cov

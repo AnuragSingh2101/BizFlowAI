@@ -10,6 +10,9 @@ from app.api.routes.recommendations import router as recommendations_router
 from app.api.routes.activities import router as activities_router
 from app.api.routes.documents import router as documents_router
 from app.api.routes.knowledge import router as knowledge_router
+from app.api.routes.workflows import router as workflows_router
+from app.api.routes.approvals import router as approvals_router
+from app.api.routes.webhooks import router as webhooks_router
 
 
 # Initialize database
@@ -58,3 +61,6 @@ app.include_router(recommendations_router, prefix="/api/leads")
 app.include_router(activities_router, prefix="/api/leads")
 app.include_router(documents_router, prefix="/api/documents")
 app.include_router(knowledge_router, prefix="/api/knowledge")
+app.include_router(workflows_router, prefix="/api/workflows")
+app.include_router(approvals_router, prefix="/api/approvals")
+app.include_router(webhooks_router, prefix="/api/webhooks")
