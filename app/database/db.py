@@ -135,6 +135,33 @@ def init_db():
             "CREATE INDEX IF NOT EXISTS idx_activities_event_type ON activity_logs(event_type)"
         )
 
+        # =====================================================
+        # Phase 4: RAG Document Intelligence metadata table
+        # =====================================================
+        connection.execute(
+            """
+            CREATE TABLE IF NOT EXISTS documents (
+                id INTEGER PRIMARY KEY AUTOINCREMENT,
+                original_filename TEXT NOT NULL,
+                stored_filename TEXT NOT NULL UNIQUE,
+                file_type TEXT NOT NULL,
+                file_size INTEGER NOT NULL,
+                content_hash TEXT NOT NULL UNIQUE,
+                chunk_count INTEGER DEFAULT 0,
+                status TEXT DEFAULT 'Pending' CHECK (status IN ('Pending', 'Processing', 'Completed', 'Failed')),
+                created_at TEXT DEFAULT CURRENT_TIMESTAMP,
+                updated_at TEXT DEFAULT CURRENT_TIMESTAMP,
+                processing_error TEXT
+            )
+            """
+        )
+        connection.execute(
+            "CREATE INDEX IF NOT EXISTS idx_documents_status ON documents(status)"
+        )
+        connection.execute(
+            "CREATE INDEX IF NOT EXISTS idx_documents_content_hash ON documents(content_hash)"
+        )
+
         connection.commit()
 
 

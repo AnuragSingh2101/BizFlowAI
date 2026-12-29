@@ -1,0 +1,21 @@
+# [FICTIONAL DEMONSTRATION MATERIAL]
+# Nexa Digital Solutions — Company Profile
+
+Company Name: Nexa Digital Solutions
+Type: Fictional Demonstration Company (for BizFlow AI RAG testing)
+Location: Bengaluru, India
+Business Hours: Monday to Friday, 9:30 AM – 6:30 PM IST
+Contact Email: hello@nexadigital.example.com
+
+Overview:
+Nexa Digital Solutions is a digital transformation and software consulting agency that helps small and mid-sized businesses build modern web applications, launch e-commerce platforms, integrate CRM systems, and automate operational workflows with AI.
+
+Target Customers:
+- Retail and D2C brands launching online stores
+- Growing SMBs adopting CRM and workflow automation
+- Startups needing custom business software MVPs
+
+Core Commitments:
+- Transparent, milestone-based project delivery
+- Clear scope and written quotations prior to kickoff
+- Dedicated post-launch support options

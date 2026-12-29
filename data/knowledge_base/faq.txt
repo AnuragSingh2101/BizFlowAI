@@ -1,0 +1,23 @@
+# [FICTIONAL DEMONSTRATION MATERIAL]
+# Nexa Digital Solutions — Frequently Asked Questions (FAQ)
+
+Q: What services does Nexa Digital Solutions provide?
+A: Website development, e-commerce development, AI workflow automation, business software development, and CRM integration.
+
+Q: What is the starting price for a basic website?
+A: Basic website development starts at INR 20,000.
+
+Q: What is the starting price for an e-commerce website?
+A: E-commerce development starts at INR 40,000.
+
+Q: How much does AI workflow automation cost?
+A: AI workflow automation is priced via a custom quotation after a requirements review.
+
+Q: Can Nexa Digital Solutions guarantee delivery within one week?
+A: No. Typical timelines are 2 to 3 weeks for a basic website and 4 to 8 weeks for an e-commerce website. One-week delivery is not guaranteed.
+
+Q: Is there a post-launch warranty?
+A: Yes. Delivered projects include 30 days of complimentary bug-fix support for defects within the agreed scope.
+
+Q: Does Nexa Digital Solutions offer refunds?
+A: Deposits are refundable before work begins (minus processing fees). Once milestones start, only unstarted milestones are refundable. Delivered and approved projects are non-refundable.

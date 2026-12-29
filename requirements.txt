@@ -10,6 +10,12 @@ httpx
 # Data validation
 pydantic
 
+# RAG Document Intelligence
+pypdf
+python-multipart
+sentence-transformers
+chromadb
+
 # Testing
 pytest
 pytest-cov

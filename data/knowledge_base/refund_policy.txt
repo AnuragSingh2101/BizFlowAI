@@ -1,0 +1,17 @@
+# [FICTIONAL DEMONSTRATION MATERIAL]
+# Nexa Digital Solutions — Refund Policy
+
+1. Discovery & Deposit Refunds
+   If a project is cancelled before development work begins, 100% of the initial deposit minus payment processing fees is refundable within 7 business days.
+
+2. In-Progress Projects
+   Once development milestones have started, refunds apply only to unstarted milestones. Completed and approved milestones are non-refundable.
+
+3. Delivered Projects
+   After final project handover and client sign-off, project fees are non-refundable. Issues related to agreed specifications are covered under the support policy.
+
+4. Third-Party Costs
+   Domain registrations, cloud hosting, paid API subscriptions, and third-party software licenses purchased on the client's behalf are non-refundable.
+
+5. How to Request a Refund
+   Send a written request to billing@nexadigital.example.com referencing your project ID and invoice number.

@@ -20,6 +20,11 @@ venv/
 *.sqlite
 *.sqlite3
 
+# RAG runtime data (keep synthetic demo docs tracked)
+data/uploads/
+data/chroma_db/
+!data/knowledge_base/
+
 # Logs
 logs/
 *.log

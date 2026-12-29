@@ -8,6 +8,8 @@ from app.api.routes.scoring import router as scoring_router
 from app.api.routes.tasks import router as tasks_router
 from app.api.routes.recommendations import router as recommendations_router
 from app.api.routes.activities import router as activities_router
+from app.api.routes.documents import router as documents_router
+from app.api.routes.knowledge import router as knowledge_router
 
 
 # Initialize database
@@ -54,3 +56,5 @@ app.include_router(scoring_router, prefix="/api/leads")
 app.include_router(tasks_router, prefix="/api/tasks")
 app.include_router(recommendations_router, prefix="/api/leads")
 app.include_router(activities_router, prefix="/api/leads")
+app.include_router(documents_router, prefix="/api/documents")
+app.include_router(knowledge_router, prefix="/api/knowledge")

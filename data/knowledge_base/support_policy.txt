@@ -1,0 +1,19 @@
+# [FICTIONAL DEMONSTRATION MATERIAL]
+# Nexa Digital Solutions — Support Policy
+
+1. Post-Launch Warranty
+   All delivered websites and e-commerce stores include 30 days of complimentary bug-fix support covering defects against the agreed project scope.
+
+2. Ongoing Maintenance Plans
+   Optional monthly maintenance retainers are available for security updates, minor content edits, uptime monitoring, and performance checks.
+
+3. Support Hours & Response Targets
+   - Standard Hours: Monday to Friday, 9:30 AM – 6:30 PM IST
+   - Critical Issues (production outage): Target response within 4 business hours
+   - Standard Requests: Target response within 1 business day
+
+4. Out-of-Scope Changes
+   New features or major redesigns outside the signed scope are estimated separately via a change request.
+
+5. Scope Exclusions
+   Nexa Digital Solutions is a software and digital services agency and does not provide medical insurance, legal advisory, or financial underwriting services.

@@ -1,0 +1,17 @@
+# [FICTIONAL DEMONSTRATION MATERIAL]
+# Nexa Digital Solutions — Services Catalog
+
+1. Website Development
+   Responsive business websites built with modern frameworks, mobile-first layouts, SEO fundamentals, and contact/lead capture forms.
+
+2. E-Commerce Development
+   End-to-end online stores featuring product catalogs, shopping carts, payment gateway integration, order tracking, and basic inventory management.
+
+3. AI Workflow Automation
+   Custom AI-powered automation pipelines including lead qualification, document intelligence (RAG), automated follow-up drafting, and CRM workflow triggers.
+
+4. Business Software Development
+   Tailored internal tools, dashboards, booking portals, and lightweight ERP/inventory systems designed around specific operational requirements.
+
+5. CRM Integration
+   Integration and customization of CRM workflows, lead pipelines, webhook synchronization, and automated reporting dashboards.

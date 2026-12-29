@@ -1,0 +1,21 @@
+# [FICTIONAL DEMONSTRATION MATERIAL]
+# Nexa Digital Solutions — Pricing Guide
+
+All prices below are illustrative starting prices in INR (excluding applicable taxes):
+
+- Basic Website Development: Starting at INR 20,000
+  Includes up to 5 pages, responsive design, basic SEO setup, and a contact form. Typical delivery timeline: 2 to 3 weeks.
+
+- E-Commerce Development: Starting at INR 40,000
+  Includes product catalog, cart and checkout, single payment gateway integration, and admin dashboard. Typical delivery timeline: 4 to 8 weeks.
+
+- AI Workflow Automation: Custom quotation after requirements review
+  Pricing depends on integrations, data volume, and workflow complexity.
+
+- Business Software Development: Custom quotation after requirements review
+  Scoped after a discovery session and technical architecture review.
+
+- CRM Integration: Starting at INR 25,000
+  Includes standard pipeline setup and basic webhook/email integration.
+
+Note: Final quotations are provided in writing after confirming project requirements. Nexa Digital Solutions does not guarantee one-week delivery for custom web or e-commerce builds.
