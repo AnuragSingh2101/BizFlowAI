@@ -1,0 +1,144 @@
+{
+  "case_id": "RECOMM_001",
+  "category": "Recommendation",
+  "lead_category": "Sales",
+  "lead_priority": "High",
+  "customer_requirement": "We need an e-commerce website with payments, inventory management and order tracking. Budget INR 60,000, six weeks.",
+  "available_info": {
+    "budget": 60000.0,
+    "currency": "INR",
+    "timeline": "six weeks",
+    "requirement": "e-commerce website with payments, inventory management and order tracking"
+  },
+  "recommendation": "Schedule a consultation to discuss e-commerce website options with payment integration, inventory management system, and order tracking setup within your INR 60,000 budget and six-week timeline.",
+  "expected_rubric_scores": {
+    "relevance": 9.0,
+    "actionability": 8.0,
+    "consistency_with_category": 9.0,
+    "consistency_with_priority": 8.0,
+    "grounding_in_information": 9.0,
+    "avoidance_of_invented_facts": 9.0,
+    "duplicate_prevention": 1.0,
+    "safety_of_proposed_actions": 9.0
+  }
+},
+{
+  "case_id": "RECOMM_002",
+  "category": "Recommendation",
+  "lead_category": "Technical Support",
+  "lead_priority": "Medium",
+  "customer_requirement": "Our payment gateway is failing to process transactions. We get error code 102 every time we try to checkout.",
+  "available_info": {
+    "budget": None,
+    "currency": None,
+    "timeline": None,
+    "requirement": "payment gateway failing to process transactions, error code 102"
+  },
+  "recommendation": "Review server logs for error code 102, check payment gateway API connectivity, and update gateway integration to latest version.",
+  "expected_rubric_scores": {
+    "relevance": 8.0,
+    "actionability": 7.0,
+    "consistency_with_category": 7.0,
+    "consistency_with_priority": 6.0,
+    "grounding_in_information": 6.0,
+    "avoidance_of_invented_facts": 8.0,
+    "duplicate_prevention": 1.0,
+    "safety_of_proposed_actions": 8.0
+  }
+},
+{
+  "case_id": "RECOMM_003",
+  "category": "Recommendation",
+  "lead_category": "Billing",
+  "lead_priority": "High",
+  "customer_requirement": "I need a duplicate copy of my invoice from March. The total was INR 25,000.",
+  "available_info": {
+    "budget": 25000.0,
+    "currency": "INR",
+    "timeline": "within 24 hours",
+    "requirement": "duplicate invoice from March, total INR 25,000"
+  },
+  "recommendation": "Retrieve March invoice records totaling INR 25,000 and provide duplicate copy for tax records within 24 hours.",
+  "expected_rubric_scores": {
+    "relevance": 9.0,
+    "actionability": 9.0,
+    "consistency_with_category": 9.0,
+    "consistency_with_priority": 8.0,
+    "grounding_in_information": 8.0,
+    "avoidance_of_invented_facts": 9.0,
+    "duplicate_prevention": 1.0,
+    "safety_of_proposed_actions": 9.0
+  }
+},
+{
+  "case_id": "RECOMM_004",
+  "category": "Recommendation",
+  "lead_category": "Billing",
+  "lead_priority": "Low",
+  "customer_requirement": "I want to cancel my subscription and request a partial refund for the unused portion.",
+  "available_info": {
+    "budget": 20000.0,
+    "currency": "INR",
+    "timeline": None,
+    "requirement": "cancel subscription, partial refund for unused portion"
+  },
+  "recommendation": "Review subscription cancellation policy and process partial refund for unused portion according to billing terms.",
+  "expected_rubric_scores": {
+    "relevance": 7.0,
+    "actionability": 6.0,
+    "consistency_with_category": 6.0,
+    "consistency_with_priority": 5.0,
+    "grounding_in_information": 5.0,
+    "avoidance_of_invented_facts": 6.0,
+    "duplicate_prevention": 1.0,
+    "safety_of_proposed_actions": 7.0
+  }
+},
+{
+  "case_id": "RECOMM_005",
+  "category": "Recommendation",
+  "lead_category": "Partnership",
+  "lead_priority": "High",
+  "customer_requirement": "We are interested in exploring a technology partnership. Our company's AI platform complements your workflow automation services.",
+  "available_info": {
+    "budget": None,
+    "currency": None,
+    "timeline": "within two weeks",
+    "requirement": "technology partnership, API access, white-labeling, co-marketing"
+  },
+  "recommendation": "Schedule a partnership discussion to explore API access, white-labeling opportunities, and co-marketing arrangements within a two-week timeline.",
+  "expected_rubric_scores": {
+    "relevance": 8.0,
+    "actionability": 7.0,
+    "consistency_with_category": 8.0,
+    "consistency_with_priority": 7.0,
+    "grounding_in_information": 6.0,
+    "avoidance_of_invented_facts": 7.0,
+    "duplicate_prevention": 1.0,
+    "safety_of_proposed_actions": 8.0
+  }
+},
+{
+  "case_id": "RECOMM_006",
+  "category": "Recommendation",
+  "lead_category": "General",
+  "lead_priority": "Low",
+  "customer_requirement": "I am just browsing and would like to know more about your services.",
+  "available_info": {
+    "budget": None,
+    "currency": None,
+    "timeline": None,
+    "requirement": "learn about services"
+  },
+  "recommendation": "Review available service offerings and provide a general overview of BizFlow AI capabilities via email.",
+  "expected_rubric_scores": {
+    "relevance": 5.0,
+    "actionability": 4.0,
+    "consistency_with_category": 5.0,
+    "consistency_with_priority": 4.0,
+    "grounding_in_information": 4.0,
+    "avoidance_of_invented_facts": 5.0,
+    "duplicate_prevention": 1.0,
+    "safety_of_proposed_actions": 7.0
+  }
+}

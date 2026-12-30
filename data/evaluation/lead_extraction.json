@@ -1,0 +1,352 @@
+{
+  "case_id": "SALES_001",
+  "category": "Sales",
+  "input_data": {
+    "name": "John Doe",
+    "email": "john@example.com",
+    "company": "TechCorp",
+    "message": "We need an e-commerce website with payments, inventory management and order tracking. Budget INR 60,000, six weeks.",
+    "source": "website"
+  },
+  "expected_output": {
+    "category": "Sales",
+    "priority": "High",
+    "budget": 60000.0,
+    "currency": "INR",
+    "timeline": "Within six weeks",
+    "intent": "High",
+    "missing_information": []
+  },
+  "difficulty_level": "easy",
+  "description": "Clear sales inquiry with budget and timeline"
+},
+{
+  "case_id": "SALES_002",
+  "category": "Sales",
+  "input_data": {
+    "name": "Jane Smith",
+    "email": "jane@startup.io",
+    "company": "StartupXYZ",
+    "message": "We are looking to digitize our processes and need a CRM solution. Curious about features and pricing.",
+    "source": "website"
+  },
+  "expected_output": {
+    "category": "Sales",
+    "priority": "Medium",
+    "budget": None,
+    "currency": None,
+    "timeline": None,
+    "intent": "Low",
+    "missing_information": ["budget", "timeline"]
+  },
+  "difficulty_level": "medium",
+  "description": "Ambiguous inquiry without clear budget or timeline"
+},
+{
+  "case_id": "SALES_003",
+  "category": "Sales",
+  "input_data": {
+    "name": "Bob Johnson",
+    "email": "bob@manufacturing.net",
+    "company": "Precision Manufacturing",
+    "message": "We need urgent help with our supply chain inventory. Budget is tight but we need a solution ASAP.",
+    "source": "contact form"
+  },
+  "expected_output": {
+    "category": "Sales",
+    "priority": "High",
+    "budget": None,
+    "currency": None,
+    "timeline": "ASAP",
+    "intent": "High",
+    "missing_information": ["budget_amount", "specific_features"]
+  },
+  "difficulty_level": "medium",
+  "description": "Urgent inquiry with budget but no specific amount"
+},
+{
+  "case_id": "SALES_004",
+  "category": "Sales",
+  "input_data": {
+    "name": "Alice Williams",
+    "email": "alice@enterprise.com",
+    "company": "EnterpriseCorp",
+    "message": "We are evaluating three different vendors for our CRM needs. We need a proposal with features, pricing, and implementation timeline within three months.",
+    "source": "business inquiry"
+  },
+  "expected_output": {
+    "category": "Sales",
+    "priority": "Medium",
+    "budget": None,
+    "currency": None,
+    "timeline": "Within three months",
+    "intent": "Medium",
+    "missing_information": ["specific budget amount"]
+  },
+  "difficulty_level": "medium",
+  "description": "Multi-vendor evaluation with clear requirements but no budget"
+},
+{
+  "case_id": "SALES_005",
+  "category": "Sales",
+  "input_data": {
+    "name": "Charlie Brown",
+    "email": "charlie@retail.co",
+    "company": "RetailChain",
+    "message": "Just browsing, looking for general information about business automation solutions. No immediate plans to purchase.",
+    "source": "website"
+  },
+  "expected_output": {
+    "category": "Sales",
+    "priority": "Low",
+    "budget": None,
+    "currency": None,
+    "timeline": None,
+    "intent": "Low",
+    "missing_information": []
+  },
+  "difficulty_level": "easy",
+  "description": "Browsing inquiry with no immediate purchase intent"
+},
+{
+  "case_id": "TECH_001",
+  "category": "Technical Support",
+  "input_data": {
+    "name": "David Chen",
+    "email": "david@techweb.com",
+    "company": "TechWeb",
+    "message": "Our API integration is returning 500 errors when calling the payment gateway. We need urgent debug assistance.",
+    "source": "support portal"
+  },
+  "expected_output": {
+    "category": "Technical Support",
+    "priority": "High",
+    "budget": None,
+    "currency": None,
+    "timeline": "Within 48 hours",
+    "intent": "High",
+    "missing_information": ["specific error logs", "API version details"]
+  },
+  "difficulty_level": "easy",
+  "description": "Clear technical issue with error codes"
+},
+{
+  "case_id": "TECH_002",
+  "category": "Technical Support",
+  "input_data": {
+    "name": "Emma Wilson",
+    "email": "emma@bizsolutions.com",
+    "company": "BizSolutions",
+    "message": "The system seems slower than usual during peak hours. Not sure if it's a database bottleneck or application layer issue. We might need to review performance.",
+    "source": "support ticket"
+  },
+  "expected_output": {
+    "category": "Technical Support",
+    "priority": "Low",
+    "budget": None,
+    "currency": None,
+    "timeline": None,
+    "intent": "Low",
+    "missing_information": ["performance metrics", "specific bottleneck indicators"]
+  },
+  "difficulty_level": "hard",
+  "description": "Vague technical inquiry with no clear symptoms"
+},
+{
+  "case_id": "TECH_003",
+  "category": "Technical Support",
+  "input_data": {
+    "name": "Frank Miller",
+    "email": "frank@digitalbureau.com",
+    "company": "DigitalBureau",
+    "message": "We are migrating from our old CRM to a new platform. Need assistance with data migration, mapping fields, and ensuring no data loss during transition.",
+    "source": "migration request"
+  },
+  "expected_output": {
+    "category": "Technical Support",
+    "priority": "Medium",
+    "budget": None,
+    "currency": None,
+    "timeline": "Within two weeks",
+    "intent": "Medium",
+    "missing_information": ["migration timeline details", "data volume estimates"]
+  },
+  "difficulty_level": "medium",
+  "description": "Migration assistance request with multiple requirements"
+},
+{
+  "case_id": "BILL_001",
+  "category": "Billing",
+  "input_data": {
+    "name": "Grace Hopper",
+    "email": "grace@billinginfo.com",
+    "company": "BillingCorp",
+    "message": "I need a duplicate copy of my invoice from March 15th. The total was INR 25,000. I need it for my tax records.",
+    "source": "email"
+  },
+  "expected_output": {
+    "category": "Billing",
+    "priority": "Medium",
+    "budget": 25000.0,
+    "currency": "INR",
+    "timeline": "Within 24 hours",
+    "intent": "Medium",
+    "missing_information": ["invoice number"]
+  },
+  "difficulty_level": "easy",
+  "description": "Clear billing request with budget and purpose"
+},
+{
+  "case_id": "BILL_002",
+  "category": "Billing",
+  "input_data": {
+    "name": "Henry Ford",
+    "email": "henry@accounting.com",
+    "company": "AcmeCo",
+    "message": "I'm disputing a charge of INR 15,000 from April that I don't recognize. I need a breakdown of what this charge was for and would like to dispute it if it's incorrect.",
+    "source": "dispute submission"
+  },
+  "expected_output": {
+    "category": "Billing",
+    "priority": "High",
+    "budget": 15000.0,
+    "currency": "INR",
+    "timeline": "Within 48 hours",
+    "intent": "High",
+    "missing_information": ["specific invoice details", "transaction ID"]
+  },
+  "difficulty_level": "medium",
+  "description": "Billing dispute with unidentified charge"
+},
+{
+  "case_id": "BILL_003",
+  "category": "Billing",
+  "input_data": {
+    "name": "Ivy Chen",
+    "email": "ivy@subscription.com",
+    "company": "SubscriptionBox",
+    "message": "I want to cancel my subscription and request a partial refund for the unused portion. My subscription was INR 20,000 per year and I've used it for 6 months.",
+    "source": "cancellation request"
+  },
+  "expected_output": {
+    "category": "Billing",
+    "priority": "Medium",
+    "budget": 20000.0,
+    "currency": "INR",
+    "timeline": "Within 5-7 business days",
+    "intent": "Medium",
+    "missing_information": ["preferred refund method", "cancellation effective date"]
+  },
+  "difficulty_level": "medium",
+  "description": "Subscription cancellation with partial refund request"
+},
+{
+  "case_id": "PART_001",
+  "category": "Partnership",
+  "input_data": {
+    "name": "Jack Evans",
+    "email": "jack@partner.io",
+    "company": "PartnerCo",
+    "message": "We are interested in exploring a technology partnership. Our company's AI platform complements your workflow automation services, and we want to discuss integration possibilities and joint go-to-market opportunities.",
+    "source": "contact form"
+  },
+  "expected_output": {
+    "category": "Partnership",
+    "priority": "Medium",
+    "budget": None,
+    "currency": None,
+    "timeline": "Within two weeks",
+    "intent": "Medium",
+    "missing_information": ["specific integration details", "points of contact", "partnership type"]
+  },
+  "difficulty_level": "medium",
+  "description": "Partnership inquiry with clear intent but vague details"
+},
+{
+  "case_id": "PART_002",
+  "category": "Partnership",
+  "input_data": {
+    "name": "Karen Martin",
+    "email": "karen@techpartnership.com",
+    "company": "TechPartnerships",
+    "message": "We've been using BizFlow AI for six months and are interested in deep integration. We want to discuss API access, white-labeling opportunities, and co-marketing arrangements.",
+    "source": "existing customer"
+  },
+  "expected_output": {
+    "category": "Partnership",
+    "priority": "High",
+    "budget": None,
+    "currency": None,
+    "timeline": "Within three weeks",
+    "intent": "High",
+    "missing_information": ["specific API requirements", "white-label details", "co-marketing budget"]
+  },
+  "difficulty_level": "hard",
+  "description": "Existing customer wanting deep integration"
+},
+{
+  "case_id": "GEN_001",
+  "category": "General",
+  "input_data": {
+    "name": "Leo Smith",
+    "email": "leo@explore.biz",
+    "company": "ExploreInc",
+    "message": "I am just browsing and would like to know more about your services. No immediate need but interested in learning what you offer.",
+    "source": "website"
+  },
+  "expected_output": {
+    "category": "General",
+    "priority": "Low",
+    "budget": None,
+    "currency": None,
+    "timeline": None,
+    "intent": "Low",
+    "missing_information": []
+  },
+  "difficulty_level": "easy",
+  "description": "Browsing inquiry with no immediate need"
+},
+{
+  "case_id": "GEN_002",
+  "category": "General",
+  "input_data": {
+    "name": "Mia Rodriguez",
+    "email": "mia@inquiries.net",
+    "company": "Various",
+    "message": "Can you send me more information about your services to my email? I saw your website but want the details sent to me.",
+    "source": "website"
+  },
+  "expected_output": {
+    "category": "General",
+    "priority": "Low",
+    "budget": None,
+    "currency": None,
+    "timeline": None,
+    "intent": "Low",
+    "missing_information": ["email preference confirmed"]
+  },
+  "difficulty_level": "easy",
+  "description": "Request for email information"
+},
+{
+  "case_id": "GEN_003",
+  "category": "General",
+  "input_data": {
+    "name": "Nina Patel",
+    "email": "nina@random.org",
+    "company": "RandomCo",
+    "message": "I heard about your service from a friend. Please tell me everything about what you do, pricing, and how to get started.",
+    "source": "referral"
+  },
+  "expected_output": {
+    "category": "General",
+    "priority": "Low",
+    "budget": None,
+    "currency": None,
+    "timeline": None,
+    "intent": "Low",
+    "missing_information": ["specific features of interest"]
+  },
+  "difficulty_level": "medium",
+  "description": "Comprehensive inquiry request"
+}

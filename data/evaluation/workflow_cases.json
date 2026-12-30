@@ -1,0 +1,115 @@
+{
+  "case_id": "WF_001",
+  "category": "Workflow Reliability",
+  "test_name": "successful_execution",
+  "description": "Workflow executes successfully from lead creation to task completion",
+  "expected_behavior": "Workflow completes with status 'Completed', all nodes execute in order, approval granted",
+  "unexpected_behavior": "Workflow fails or gets stuck before completion",
+  "failure_conditions": ["missing lead", "Gemini timeout", "RAG context error", "invalid model response"],
+  "success_criteria": ["workflow_status == 'Completed'", "all nodes recorded", "approval granted", "task created"]
+},
+{
+  "case_id": "WF_002",
+  "category": "Workflow Reliability",
+  "test_name": "correct_conditional_routing",
+  "description": "Workflow routes lead to correct category-based path",
+  "expected_behavior": "Lead with Sales category routes to sales path, Technical Support routes to support path",
+  "unexpected_behavior": "Lead routed to wrong category path",
+  "failure_conditions": ["incorrect routing logic", "category detection failure"],
+  "success_criteria": ["routing matches category", "proposed_action correct"]
+},
+{
+  "case_id": "WF_003",
+  "category": "Workflow Reliability",
+  "test_name": "missing_lead_handling",
+  "description": "Workflow handles missing lead gracefully",
+  "expected_behavior": "Workflow returns 404 or error status when lead_id not found, no crash",
+  "unexpected_behavior": "Workflow crashes or undefined behavior",
+  "failure_conditions": ["lead_id not found", "null lead reference"],
+  "success_criteria": ["404 response or error status", "no crash", "proper error logging"]
+},
+{
+  "case_id": "WF_004",
+  "category": "Workflow Reliability",
+  "test_name": "gemini_timeout",
+  "description": "Workflow handles Gemini API timeout gracefully",
+  "expected_behavior": "Workflow pauses at approval step, does not crash, logs timeout event",
+  "unexpected_behavior": "Workflow crashes or continues with incomplete data",
+  "failure_conditions": ["Gemini API timeout", "quota exhaustion"],
+  "success_criteria": ["workflow pauses gracefully", "timeout logged", "no crash"]
+},
+{
+  "case_id": "WF_005",
+  "category": "Workflow Reliability",
+  "test_name": "empty_rag_context",
+  "description": "Workflow handles empty RAG context gracefully",
+  "expected_behavior": "Workflow continues without RAG context, uses fallback recommendations",
+  "unexpected_behavior": "Workflow crashes or returns incorrect results due to empty context",
+  "failure_conditions": ["empty retrieved context", "context retrieval error"],
+  "success_criteria": ["workflow continues", "fallback recommendations generated", "no crash"]
+},
+{
+  "case_id": "WF_006",
+  "category": "Workflow Reliability",
+  "test_name": "invalid_model_response",
+  "description": "Workflow handles invalid Gemini responses",
+  "expected_behavior": "Workflow falls back to deterministic scoring, does not crash",
+  "unexpected_behavior": "Workflow crashes or produces invalid state",
+  "failure_conditions": ["invalid JSON from Gemini", "missing required fields"],
+  "success_criteria": ["fallback to deterministic scoring", "no crash", "proper error logging"]
+},
+{
+  "case_id": "WF_007",
+  "category": "Workflow Reliability",
+  "test_name": "approval_interruption",
+  "description": "Workflow pauses at approval step and requires human decision",
+  "expected_behavior": "Workflow status becomes 'Awaiting Approval', approval node records correctly",
+  "unexpected_behavior": "Workflow bypasses approval or crashes",
+  "failure_conditions": ["approval bypass", "crash during approval setup"],
+  "success_criteria": ["status == 'Awaiting Approval'", "approval recorded", "can approve/reject"]
+},
+{
+  "case_id": "WF_008",
+  "category": "Workflow Reliability",
+  "test_name": "approval_rejection",
+  "description": "Workflow handles approval rejection safely",
+  "expected_behavior": "Workflow status becomes 'Rejected', resources cleaned up, no orphan tasks",
+  "unexpected_behavior": "Workflow continues as if approved, orphan processes",
+  "failure_conditions": ["approval rejected but workflow continues", "orphan tasks created"]
+},
+{
+  "case_id": "WF_009",
+  "category": "Workflow Reliability",
+  "test_name": "revision_requests",
+  "description": "Workflow handles revision requests correctly",
+  "expected_behavior": "Workflow enters revision state, feedback recorded, can re-enter approval",
+  "unexpected_behavior": "Workflow does not enter revision state or crashes",
+  "failure_conditions": ["no revision state entered", "feedback lost", "crash during revision"]
+},
+{
+  "case_id": "WF_010",
+  "category": "Workflow Reliability",
+  "test_name": "restart_and_resumption",
+  "description": "Workflow can be restarted and resumed from saved state",
+  "expected_behavior": "Workflow resumes from last saved state, preserves progress, completes correctly",
+  "unexpected_behavior": "Workflow loses state, restarts from beginning, or crashes",
+  "failure_conditions": ["state not preserved", "restart from beginning", "crash on resume"]
+},
+{
+  "case_id": "WF_011",
+  "category": "Workflow Reliability",
+  "test_name": "duplicate_webhook_handling",
+  "description": "Workflow handles duplicate webhook events idempotently",
+  "expected_behavior": "Second webhook with same event_id is recognized as duplicate, no new workflow created",
+  "unexpected_behavior": "Second webhook creates new workflow or causes errors",
+  "failure_conditions": ["duplicate webhook creates new workflow", "event_id not checked", "errors on duplicate"]
+},
+{
+  "case_id": "WF_012",
+  "category": "Workflow Reliability",
+  "test_name": "duplicate_task_prevention",
+  "description": "Workflow prevents duplicate task creation",
+  "expected_behavior": "Second workflow run does not create duplicate tasks, tracks created task IDs",
+  "unexpected_behavior": "Duplicate tasks created, resource waste",
+  "failure_conditions": ["duplicate task creation", "created_task_ids not tracked", "resource waste"]
+}
