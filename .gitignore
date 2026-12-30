@@ -57,3 +57,7 @@ frontend/build_output.txt
 # Vite config (can be regenerated)
 # vite.config.js
 frontend/src/pages/*.js
+
+# Interview preparation - personal only (not for GitHub)
+INTERVIEW_QUESTIONS.md
+ARCHITECTURE_GUIDE.md
